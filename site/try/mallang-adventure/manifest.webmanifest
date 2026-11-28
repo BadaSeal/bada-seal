@@ -1,0 +1,16 @@
+{
+  "name": "말랑이의 땅굴 대모험",
+  "short_name": "말랑이 대모험",
+  "description": "땅을 파고 보석을 모으는 픽셀 플랫포머",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1a1430",
+  "theme_color": "#1a1430",
+  "lang": "ko",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
