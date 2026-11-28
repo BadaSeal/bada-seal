@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runAutoReply, matchesKeyword } from "../src/autoreply.js";
+import { runAutoReply, matchesKeyword, readStats } from "../src/autoreply.js";
 import { createIg } from "../src/ig.js";
 import { AUTO_REPLY } from "../src/config.js";
 import { fakeFetch, fakeKV } from "./helpers.js";
@@ -85,4 +85,15 @@ test("posts without a saved link fall back to the site root", async () => {
   await runAutoReply({ ig, kv, now: NOW });
   const msg = JSON.parse(new URLSearchParams(dms(f)[0].body).get("message")).text;
   assert.ok(msg.includes("https://badaseal.github.io/bada-seal/"));
+});
+
+test("sent and failed DMs are counted per KST day", async () => {
+  const ok = setup({ comments: [{ id: "s1", username: "a", text: "링크", timestamp: "2026-11-28T04:00:00+0000" }] });
+  await runAutoReply({ ig: ok.ig, kv: ok.kv, now: NOW });
+  const bad = setup({ failDm: true, comments: [{ id: "s2", username: "a", text: "링크", timestamp: "2026-11-28T04:00:00+0000" }] });
+  bad.kv.store.set("stats:2026-11-28", ok.kv.store.get("stats:2026-11-28"));
+  await runAutoReply({ ig: bad.ig, kv: bad.kv, now: NOW });
+  const stats = await readStats(bad.kv, NOW, 2);
+  assert.deepEqual(stats[0], { date: "2026-11-28", sent: 1, failed: 1 });
+  assert.deepEqual(stats[1], { date: "2026-11-27", sent: 0, failed: 0 });
 });

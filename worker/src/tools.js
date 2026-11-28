@@ -1,12 +1,13 @@
 import { LIMITS, MEDIA_HOST_PREFIX, SITE_URL } from "./config.js";
 import { IgError } from "./ig.js";
+import { readStats } from "./autoreply.js";
 
 const str = (description) => ({ type: "string", description });
 
 export const TOOLS = [
   {
     name: "get_account",
-    description: "@bada.seal 계정 정보(아이디, 팔로워 수, 게시물 수)와 남은 게시 횟수를 보여줍니다.",
+    description: "@bada.seal 계정 정보(아이디, 팔로워 수, 게시물 수), 남은 게시 횟수, 최근 7일 자동 DM 성공/실패 수를 보여줍니다.",
     inputSchema: { type: "object", properties: {} },
   },
   {
@@ -131,12 +132,20 @@ async function quotaLeft(ig) {
 }
 
 const handlers = {
-  async get_account(_a, { ig }) {
+  async get_account(_a, { ig, kv }) {
     const me = await ig.me();
     const q = await quotaLeft(ig);
+    let dm = "";
+    if (kv) {
+      const st = await readStats(kv);
+      const sent = st.reduce((a, d) => a + d.sent, 0);
+      const failed = st.reduce((a, d) => a + d.failed, 0);
+      dm = `\n최근 7일 자동 DM: 성공 ${sent} · 실패 ${failed}` +
+        `\n(일별) ` + st.map((d) => `${d.date.slice(5)} ${d.sent}/${d.failed}`).join(", ");
+    }
     return text(
       `@${me.username} · 팔로워 ${me.followers_count ?? 0}명 · 게시물 ${me.media_count ?? 0}개\n` +
-        `24시간 게시 한도: ${q.used}/${q.total} 사용`,
+        `24시간 게시 한도: ${q.used}/${q.total} 사용` + dm,
     );
   },
 

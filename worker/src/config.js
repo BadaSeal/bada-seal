@@ -25,5 +25,5 @@ export const AUTO_REPLY = {
   windowDays: 7,
   maxPerRun: 30,
   dmText: (url) => `안녕하세요! bada.seal이에요 🦭\n댓글 남겨줘서 고마워요. 여기서 바로 써볼 수 있어요 👇\n${url}\n\n써보고 느낀 점 알려주면 큰 힘이 돼요!`,
-  publicReply: "DM으로 보내드렸어요! 안 왔다면 팔로우하고 다시 \"링크\" 남겨주세요 🦭 프로필 링크에서도 바로 써볼 수 있어요!",
+  publicReply: "DM으로 보내드렸어요! 안 왔다면 팔로우하고 다시 \"링크\" 남겨주세요 🦭",
 };

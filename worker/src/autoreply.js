@@ -10,6 +10,26 @@ export function matchesKeyword(text) {
 
 // Scans recent posts' comments; for keyword comments sends a private reply (DM)
 // with the post's try link, then a public reply. Each comment is handled once.
+const kstDate = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
+
+async function bumpStat(kv, now, field) {
+  const key = `stats:${kstDate(now)}`;
+  const cur = JSON.parse((await kv.get(key)) || "{}");
+  cur[field] = (cur[field] || 0) + 1;
+  await kv.put(key, JSON.stringify(cur), { expirationTtl: 40 * 86400 });
+}
+
+// Returns [{ date, sent, failed }] for the last `days` KST days, newest first.
+export async function readStats(kv, now = Date.now(), days = 7) {
+  const out = [];
+  for (let i = 0; i < days; i++) {
+    const date = kstDate(now - i * DAY);
+    const s = JSON.parse((await kv.get(`stats:${date}`)) || "{}");
+    out.push({ date, sent: s.sent || 0, failed: s.failed || 0 });
+  }
+  return out;
+}
+
 export async function runAutoReply({ ig, kv, now = Date.now() }) {
   const result = { scanned: 0, sent: 0, failed: 0 };
   const me = await ig.me();
@@ -36,11 +56,13 @@ export async function runAutoReply({ ig, kv, now = Date.now() }) {
       } catch (e) {
         result.failed++;
         await markDone();
+        await bumpStat(kv, now, "failed");
         console.log(`auto DM failed for comment ${c.id}: ${e.code ?? ""}`);
         continue;
       }
       await markDone();
       result.sent++;
+      await bumpStat(kv, now, "sent");
       try {
         await ig.reply(c.id, AUTO_REPLY.publicReply);
       } catch (e) {
