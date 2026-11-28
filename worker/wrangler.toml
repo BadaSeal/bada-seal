@@ -6,7 +6,7 @@ compatibility_date = "2026-11-01"
 # (Workers & Pages > KV > Create, name "bada-seal-tokens") and paste its id here.
 [[kv_namespaces]]
 binding = "TOKENS"
-id = "REPLACE_WITH_KV_ID"
+id = "cfe27f3d0d82464e83d433a59aa12558"
 
 # Refresh the long-lived Instagram token every Monday 03:00 UTC (12:00 KST).
 [triggers]
