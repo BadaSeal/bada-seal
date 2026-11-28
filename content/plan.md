@@ -19,7 +19,7 @@
 ## 프로젝트 목록 (승우가 공개 여부를 정해야 함)
 | 프로젝트 | slug | 공개 방식 | 순서 | 상태 |
 |---|---|---|---|---|
-| 자격증 찾기 | searching-license | 체험 공개 (광고 없음) | 1 | 게시 진행 중 |
+| 자격증 찾기 | searching-license | 체험 공개 (광고 없음) | 1 | 게시 완료 |
 | 공부 몰두앱 | | 미정 | | |
 | 컴퓨터 3D 조립 | | 미정 | | |
 | OS 개발 | | 미정 | | |
@@ -30,4 +30,5 @@
 | 날짜 | 게시물 | 링크 |
 |---|---|---|
 | 2026-11-28 | 첫 소개 게시물 | https://www.instagram.com/p/DgRTc8bjVmh/ |
+| 2026-11-28 | 자격증 길찾기 릴스 | https://www.instagram.com/reel/DgRZE58uNKP/ |
 | 2026-11-28 | 자격증 길찾기 릴스 | https://www.instagram.com/reel/DgRZE58uNKP/ |
