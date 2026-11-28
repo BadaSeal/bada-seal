@@ -90,6 +90,7 @@ export function createIg({ token, fetch, igUserId }) {
         recipient: JSON.stringify({ comment_id: commentId }),
         message: JSON.stringify({ text }),
       }),
+    comment: (mediaId, text) => call("POST", `/${encodeURIComponent(mediaId)}/comments`, { message: text }),
     reply: (commentId, text) => call("POST", `/${encodeURIComponent(commentId)}/replies`, { message: text }),
     hide: (commentId, hidden) => call("POST", `/${encodeURIComponent(commentId)}`, { hide: hidden ? "true" : "false" }),
   };

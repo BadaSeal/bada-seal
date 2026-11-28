@@ -1,4 +1,4 @@
-import { LIMITS, MEDIA_HOST_PREFIX, SITE_URL } from "./config.js";
+import { LIMITS, MEDIA_HOST_PREFIX, SITE_URL, AUTO_REPLY } from "./config.js";
 import { IgError } from "./ig.js";
 import { readStats } from "./autoreply.js";
 
@@ -36,6 +36,11 @@ export const TOOLS = [
       },
       required: ["container_id"],
     },
+  },
+  {
+    name: "add_guide_comment",
+    description: "게시물에 bada.seal 이름으로 안내 댓글(\"📌 팔로우 후 댓글에 '링크'라고 남겨주세요…\")을 답니다. publish_post가 try_url과 함께 게시하면 자동으로 달리므로, 예전 게시물에만 씁니다.",
+    inputSchema: { type: "object", properties: { media_id: str("게시물 id") }, required: ["media_id"] },
   },
   {
     name: "set_post_link",
@@ -192,11 +197,26 @@ const handlers = {
     }
     const pub = await ig.publish(container_id);
     if (try_url && kv) await kv.put(`link:${pub.id}`, try_url);
+    let guide = "";
+    if (try_url) {
+      try {
+        await ig.comment(pub.id, AUTO_REPLY.guideComment);
+        guide = "\n안내 댓글(팔로우 후 '링크')을 달았어요.";
+      } catch (e) {
+        guide = "\n안내 댓글을 달지 못했어요. add_guide_comment로 다시 시도해 주세요.";
+      }
+    }
     const info = await ig.mediaInfo(pub.id);
     return text(
       `게시 완료!\nmedia_id: ${pub.id}\n${info.permalink ?? ""}\n` +
-        `자동 DM 링크: ${try_url || SITE_URL}`,
+        `자동 DM 링크: ${try_url || SITE_URL}` + guide,
     );
+  },
+
+  async add_guide_comment({ media_id }, { ig }) {
+    if (!media_id) return fail("media_id가 필요해요.");
+    await ig.comment(media_id, AUTO_REPLY.guideComment);
+    return text("안내 댓글을 달았어요: " + AUTO_REPLY.guideComment);
   },
 
   async set_post_link({ media_id, try_url }, { kv }) {

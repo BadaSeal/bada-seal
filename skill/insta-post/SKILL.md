@@ -8,7 +8,7 @@ description: 승우가 "인스타에 올려줘", "bada.seal에 올려", "인스�
 @bada.seal은 고등학생 개발자 승우가 Claude와 만든 프로그램을 소개하는 인스타 계정이다. 목적은 사람들이 직접 써보고 피드백을 주게 하는 것이다.
 
 ## 도구
-"Bada.Seal 인스타" 커넥터의 도구를 쓴다: `get_account`, `create_post`, `publish_post`, `set_post_link`, `list_recent_posts`, `get_post_insights`, `list_comments`, `reply_comment`, `hide_comment`.
+"Bada.Seal 인스타" 커넥터의 도구를 쓴다: `get_account`, `create_post`, `publish_post`, `set_post_link`, `add_guide_comment`, `list_recent_posts`, `get_post_insights`, `list_comments`, `reply_comment`, `hide_comment`.
 
 ## 저장소 권한 (중요)
 - 프로젝트 원본 저장소(예: `searching-license`)는 **읽기만** 한다. 거기에 쓰거나 쓰기 권한을 요청하지 않는다.
@@ -38,12 +38,12 @@ description: 승우가 "인스타에 올려줘", "bada.seal에 올려", "인스�
 
    <왜 만들었는지 / 무엇을 하는지 2~3줄>
 
-   💬 팔로우하고 댓글에 "링크" 남기면 바로 써볼 수 있는 링크 보내드려요!
+   💬 팔로우 후 댓글에 "링크" 남기면 바로 써볼 수 있는 링크 보내드려요!
 
    #고딩개발 #사이드프로젝트 #개발자 #코딩 #<프로젝트 관련 3~5개>
    ```
    **링크는 댓글 → 자동 DM으로만 준다.** 캡션, 고정 댓글, 영상 어디에도 주소나 "프로필 링크" 안내를 넣지 않는다(프로필 링크는 비워 둠). ("데모만" 프로젝트는 이 줄 대신 "피드백은 댓글로 주세요 🙏")
-   릴스와 캐러셀의 마지막 장면에도 같은 안내("팔로우하고 댓글에 '링크' → DM으로 링크 보내드려요")를 큼직하게 넣는다.
+   릴스와 캐러셀의 마지막 장면에도 같은 안내("팔로우 후 댓글에 '링크' → DM으로 링크 보내드려요")를 큼직하게 넣는다.
 4. **미디어 올리기**: 저장소 `BadaSeal/bada-seal`의 `site/media/<YYYY-MM-DD>-<slug>/`에 커밋하고 `main`에 푸시한다. Pages 반영까지 1~2분 걸린다.
 5. **체험 페이지 갱신**: `site/projects.json`에 `{ "slug", "title", "summary", "try_url", "status": "live"|"soon" }`을 추가한다.
 6. **컨테이너 만들기**: `create_post`의 media_urls에 `https://badaseal.github.io/bada-seal/media/...` 주소를 넣는다. "아직 공개되지 않았어요"가 나오면 1~2분 기다렸다가 다시 시도한다.
@@ -52,7 +52,9 @@ description: 승우가 "인스타에 올려줘", "bada.seal에 올려", "인스�
 
 ## 관리
 - 키워드 댓글은 서버가 이미 자동으로 DM과 답글을 처리했을 수 있다. 공개 답글 "DM으로 보내드렸어요!"가 달린 댓글은 다시 답하지 않는다.
-- 청소년 계정은 팔로우한 계정의 DM만 받는다. 그래서 캡션과 답글은 항상 "팔로우하고 댓글에 '링크'"로 안내한다.
+- **"팔로우 후"는 반드시 넣는다.** 캡션, 마지막 장면, 안내 댓글, 자동 답글 모두 "팔로우 후 댓글에 '링크'" 문구를 쓴다. 팔로우 안 하고 댓글을 달면 DM이 안 간다.
+- `publish_post`를 try_url과 함께 부르면 bada.seal이 안내 댓글("📌 팔로우 후 댓글에 \"링크\"라고 남겨주세요!…")을 자동으로 단다. 예전 게시물엔 `add_guide_comment`.
+- 청소년 계정은 팔로우한 계정의 DM만 받는다. 그래서 캡션과 답글은 항상 "팔로우 후 댓글에 '링크'"로 안내한다.
 - "댓글 확인해줘": `list_recent_posts` → 댓글이 있는 게시물마다 `list_comments`를 부른다. 질문과 피드백, 칭찬, 스팸으로 나눠서 보여준다.
 - 답글: 초안을 승우 말투(반말 섞인 친근한 존댓말, 짧게)로 쓰고, 승인받은 것만 `reply_comment`로 보낸다.
 - 스팸이나 악플: 숨길 목록을 보여주고 승인받으면 `hide_comment`를 부른다.

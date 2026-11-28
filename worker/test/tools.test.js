@@ -32,7 +32,7 @@ const posts = (f) => f.calls.filter((c) => c.method === "POST" && c.url.includes
 
 test("exposes the eight tools", () => {
   assert.deepEqual(TOOLS.map((t) => t.name).sort(), [
-    "create_post", "get_account", "get_post_insights", "hide_comment",
+    "add_guide_comment", "create_post", "get_account", "get_post_insights", "hide_comment",
     "list_comments", "list_recent_posts", "publish_post", "reply_comment", "set_post_link",
   ]);
 });
@@ -155,4 +155,18 @@ test("set_post_link rejects outside hosts and saves ours", async () => {
   const ok = await callTool("set_post_link", { media_id: "M", try_url: "https://badaseal.github.io/bada-seal/try/y/" }, ctx);
   assert.ok(!ok.isError);
   assert.equal(kv.store.get("link:M"), "https://badaseal.github.io/bada-seal/try/y/");
+});
+
+test("publish with try_url posts the follow-first guide comment", async () => {
+  const { ctx, f } = setup();
+  await callTool("publish_post", { container_id: "C1", try_url: "https://badaseal.github.io/bada-seal/try/x/" }, ctx);
+  const c = f.calls.find((x) => x.url.includes("/MEDIA1/comments") && x.method === "POST");
+  assert.ok(c, "guide comment posted");
+  assert.ok(new URLSearchParams(c.body).get("message").includes("팔로우 후"));
+});
+
+test("publish without try_url (demo only) posts no guide comment", async () => {
+  const { ctx, f } = setup();
+  await callTool("publish_post", { container_id: "C1" }, ctx);
+  assert.equal(f.calls.filter((x) => x.url.includes("/comments") && x.method === "POST").length, 0);
 });
