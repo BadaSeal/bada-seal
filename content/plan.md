@@ -30,3 +30,4 @@
 | 날짜 | 게시물 | 링크 |
 |---|---|---|
 | 2026-11-28 | 첫 소개 게시물 | https://www.instagram.com/p/DgRTc8bjVmh/ |
+| 2026-11-28 | 자격증 길찾기 릴스 | https://www.instagram.com/reel/DgRZE58uNKP/ |
