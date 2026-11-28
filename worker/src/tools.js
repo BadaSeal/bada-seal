@@ -67,6 +67,7 @@ export const TOOLS = [
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 const fail = (t) => ({ content: [{ type: "text", text: t }], isError: true });
 const isVideo = (u) => /\.(mp4|mov)(\?|$)/i.test(u);
+const isJpeg = (u) => /\.(jpe?g)(\?|$)/i.test(u);
 
 function validatePost({ type, media_urls, caption }) {
   if (!["image", "carousel", "reel"].includes(type)) return "type은 image, carousel, reel 중 하나여야 해요.";
@@ -80,6 +81,9 @@ function validatePost({ type, media_urls, caption }) {
     return `캐러셀은 ${LIMITS.carouselMin}~${LIMITS.carouselMax}개여야 해요 (지금 ${media_urls.length}개).`;
   }
   if (type !== "carousel" && media_urls.length !== 1) return "image와 reel은 파일 1개만 넣어 주세요.";
+  for (const u of media_urls) {
+    if (!isVideo(u) && !isJpeg(u)) return `이미지는 JPEG(.jpg)만 올릴 수 있어요: ${u}`;
+  }
   if (type === "reel" && !isVideo(media_urls[0])) return "reel은 .mp4 또는 .mov 영상이어야 해요.";
   if (type === "image" && isVideo(media_urls[0])) return "영상은 type을 reel로 해 주세요.";
   if (typeof caption !== "string") return "caption이 필요해요.";

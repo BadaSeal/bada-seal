@@ -38,27 +38,27 @@ test("exposes the eight tools", () => {
 
 test("validates carousel size and caption limits", async () => {
   const { ctx, f } = setup();
-  const one = await callTool("create_post", { type: "carousel", media_urls: [M("1.png")], caption: "x" }, ctx);
+  const one = await callTool("create_post", { type: "carousel", media_urls: [M("1.jpg")], caption: "x" }, ctx);
   assert.ok(one.isError && one.content[0].text.includes("2~10"));
-  const eleven = await callTool("create_post", { type: "carousel", media_urls: Array.from({ length: 11 }, (_, i) => M(`${i}.png`)), caption: "x" }, ctx);
+  const eleven = await callTool("create_post", { type: "carousel", media_urls: Array.from({ length: 11 }, (_, i) => M(`${i}.jpg`)), caption: "x" }, ctx);
   assert.ok(eleven.isError);
-  const long = await callTool("create_post", { type: "image", media_urls: [M("1.png")], caption: "a".repeat(2201) }, ctx);
+  const long = await callTool("create_post", { type: "image", media_urls: [M("1.jpg")], caption: "a".repeat(2201) }, ctx);
   assert.ok(long.isError && long.content[0].text.includes("2200"));
-  const tags = await callTool("create_post", { type: "image", media_urls: [M("1.png")], caption: Array.from({ length: 31 }, (_, i) => `#t${i}`).join(" ") }, ctx);
+  const tags = await callTool("create_post", { type: "image", media_urls: [M("1.jpg")], caption: Array.from({ length: 31 }, (_, i) => `#t${i}`).join(" ") }, ctx);
   assert.ok(tags.isError && tags.content[0].text.includes("30"));
   assert.equal(posts(f).length, 0);
 });
 
 test("rejects non-allowed media host", async () => {
   const { ctx, f } = setup();
-  const r = await callTool("create_post", { type: "image", media_urls: ["https://evil.com/a.png"], caption: "x" }, ctx);
+  const r = await callTool("create_post", { type: "image", media_urls: ["https://evil.com/a.jpg"], caption: "x" }, ctx);
   assert.ok(r.isError);
   assert.equal(f.calls.length, 0);
 });
 
 test("rejects media that is not live yet", async () => {
-  const { ctx, f } = setup({ "1.png": { method: "HEAD", status: 404, body: "" } });
-  const r = await callTool("create_post", { type: "image", media_urls: [M("1.png")], caption: "x" }, ctx);
+  const { ctx, f } = setup({ "1.jpg": { method: "HEAD", status: 404, body: "" } });
+  const r = await callTool("create_post", { type: "image", media_urls: [M("1.jpg")], caption: "x" }, ctx);
   assert.ok(r.isError);
   assert.ok(r.content[0].text.includes("아직 공개되지 않았어요"));
   assert.equal(posts(f).length, 0);
@@ -66,17 +66,17 @@ test("rejects media that is not live yet", async () => {
 
 test("refuses when quota used up", async () => {
   const { ctx, f } = setup({ content_publishing_limit: { body: { data: [{ quota_usage: 100, config: { quota_total: 100 } }] } } });
-  const r = await callTool("create_post", { type: "image", media_urls: [M("1.png")], caption: "x" }, ctx);
+  const r = await callTool("create_post", { type: "image", media_urls: [M("1.jpg")], caption: "x" }, ctx);
   assert.ok(r.isError && r.content[0].text.includes("한도"));
   assert.equal(posts(f).length, 0);
 });
 
 test("image post creates one container and does not publish", async () => {
   const { ctx, f } = setup();
-  const r = await callTool("create_post", { type: "image", media_urls: [M("1.png")], caption: "hello" }, ctx);
+  const r = await callTool("create_post", { type: "image", media_urls: [M("1.jpg")], caption: "hello" }, ctx);
   assert.ok(!r.isError, r.content[0].text);
   const body = new URLSearchParams(posts(f)[0].body);
-  assert.equal(body.get("image_url"), M("1.png"));
+  assert.equal(body.get("image_url"), M("1.jpg"));
   assert.equal(body.get("caption"), "hello");
   assert.ok(r.content[0].text.includes("C1"));
   assert.equal(f.calls.filter((c) => c.url.includes("media_publish")).length, 0);
@@ -84,12 +84,12 @@ test("image post creates one container and does not publish", async () => {
 
 test("carousel creates children then parent", async () => {
   const { ctx, f } = setup();
-  const r = await callTool("create_post", { type: "carousel", media_urls: [M("1.png"), M("2.mp4")], caption: "c" }, ctx);
+  const r = await callTool("create_post", { type: "carousel", media_urls: [M("1.jpg"), M("2.mp4")], caption: "c" }, ctx);
   assert.ok(!r.isError, r.content[0].text);
   const p = posts(f).map((c) => new URLSearchParams(c.body));
   assert.equal(p.length, 3);
   assert.equal(p[0].get("is_carousel_item"), "true");
-  assert.equal(p[0].get("image_url"), M("1.png"));
+  assert.equal(p[0].get("image_url"), M("1.jpg"));
   assert.equal(p[1].get("media_type"), "VIDEO");
   assert.equal(p[1].get("video_url"), M("2.mp4"));
   assert.equal(p[2].get("media_type"), "CAROUSEL");
@@ -128,4 +128,13 @@ test("IG errors surface as isError with the user message", async () => {
   assert.ok(r.isError);
   assert.ok(r.content[0].text.includes("토큰"));
   assert.ok(!r.content[0].text.includes(" T "));
+});
+
+test("rejects non-JPEG images", async () => {
+  const { ctx, f } = setup();
+  const r = await callTool("create_post", { type: "image", media_urls: [M("1.png")], caption: "x" }, ctx);
+  assert.ok(r.isError && r.content[0].text.includes("JPEG"));
+  const c = await callTool("create_post", { type: "carousel", media_urls: [M("1.jpg"), M("2.webp")], caption: "x" }, ctx);
+  assert.ok(c.isError && c.content[0].text.includes("JPEG"));
+  assert.equal(f.calls.length, 0);
 });
