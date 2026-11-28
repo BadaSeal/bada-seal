@@ -14,6 +14,8 @@ export async function getToken(env) {
 
 export async function refreshToken(env, fetchFn = fetch) {
   const current = await getToken(env);
+  // Facebook-login tokens (system user) do not expire and have no refresh endpoint.
+  if (current.startsWith("EAA")) return { expiresInDays: null, skipped: true };
   const url = new URL(IG_REFRESH_URL);
   url.searchParams.set("grant_type", "ig_refresh_token");
   url.searchParams.set("access_token", current);

@@ -37,7 +37,7 @@ export default {
       return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
     }
 
-    const makeCtx = async () => ({ ig: createIg({ token: await getToken(env), fetch }), fetch });
+    const makeCtx = async () => ({ ig: createIg({ token: await getToken(env), igUserId: env.IG_USER_ID, fetch }), fetch });
 
     if (Array.isArray(body)) {
       const out = (await Promise.all(body.map((msg) => handleMessage(msg, makeCtx)))).filter(Boolean);

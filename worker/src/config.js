@@ -1,5 +1,7 @@
 export const IG_API_VERSION = "v23.0";
 export const IG_BASE = `https://graph.instagram.com/${IG_API_VERSION}`;
+// Tokens from "Facebook Login for Business"/unified login start with "EAA" and use the Facebook Graph host.
+export const FB_BASE = `https://graph.facebook.com/${IG_API_VERSION}`;
 export const IG_REFRESH_URL = "https://graph.instagram.com/refresh_access_token";
 
 // Only media hosted on our own GitHub Pages site may be published.

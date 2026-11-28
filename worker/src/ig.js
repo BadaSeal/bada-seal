@@ -1,4 +1,4 @@
-import { IG_BASE } from "./config.js";
+import { IG_BASE, FB_BASE } from "./config.js";
 
 export class IgError extends Error {
   constructor(code, message, userMessage) {
@@ -19,9 +19,16 @@ function scrub(text, token) {
   return token ? s.split(token).join("***") : s;
 }
 
-export function createIg({ token, fetch }) {
+export function createIg({ token, fetch, igUserId }) {
+  const isFb = typeof token === "string" && token.startsWith("EAA");
+  if (isFb && !igUserId) {
+    throw new IgError(-2, "missing IG_USER_ID", "IG_USER_ID가 설정되지 않았어요. Cloudflare 변수에 인스타 계정 ID를 넣어 주세요.");
+  }
+  const base = isFb ? FB_BASE : IG_BASE;
+  const self = isFb ? `/${encodeURIComponent(igUserId)}` : "/me";
+
   async function call(method, path, params = {}) {
-    const url = new URL(`${IG_BASE}${path}`);
+    const url = new URL(`${base}${path.replace(/^\/me(?=\/|$)/, self)}`);
     url.searchParams.set("access_token", token);
     const init = { method };
     if (method === "GET") {
@@ -60,7 +67,7 @@ export function createIg({ token, fetch }) {
   }
 
   return {
-    me: () => call("GET", "/me", { fields: "user_id,username,followers_count,media_count" }),
+    me: () => call("GET", "/me", { fields: "id,username,followers_count,media_count" }),
     publishingLimit: () =>
       call("GET", "/me/content_publishing_limit", { fields: "config,quota_usage" }),
     createContainer: (params) => call("POST", "/me/media", params),

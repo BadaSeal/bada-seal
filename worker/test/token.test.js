@@ -38,3 +38,11 @@ test("failed refresh keeps the old token", async () => {
   await assert.rejects(refreshToken(env, f), (e) => !String(e.message).includes("old"));
   assert.equal(env.TOKENS.store.get("ig_token"), "old");
 });
+
+test("refresh is skipped for non-expiring EAA tokens", async () => {
+  const env = { TOKENS: fakeKV({ ig_token: "EAAabc" }) };
+  const f = fakeFetch(() => ({ body: {} }));
+  const r = await refreshToken(env, f);
+  assert.equal(r.skipped, true);
+  assert.equal(f.calls.length, 0);
+});

@@ -33,7 +33,7 @@ export async function handleMessage(msg, makeCtx) {
       try {
         ctx = await makeCtx();
       } catch (e) {
-        return ok(msg.id, { content: [{ type: "text", text: e.message }], isError: true });
+        return ok(msg.id, { content: [{ type: "text", text: e.userMessage || e.message }], isError: true });
       }
       return ok(msg.id, await callTool(name, msg.params?.arguments || {}, ctx));
     }

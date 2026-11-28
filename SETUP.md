@@ -24,6 +24,7 @@
 Cloudflare → **Workers & Pages → bada-seal-insta → Settings → Variables and Secrets → Add**
 - `MCP_PATH_SECRET` (Secret): 아무도 못 맞출 긴 문자열. 예: 비밀번호 생성기로 32자
 - `IG_TOKEN` (Secret): Meta 앱 → Instagram → API setup → **액세스 토큰 생성** 에서 나온 토큰
+- `IG_USER_ID` (Text): 토큰이 `EAA`로 시작하면 필요. Meta 앱 화면에서 bada.seal 옆에 보이는 **Instagram 계정 ID**(숫자)
 
 ## 5. Claude에 커넥터 추가
 claude.ai → **설정 → 커넥터 → 커스텀 커넥터 추가**

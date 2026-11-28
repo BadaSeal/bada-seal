@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createIg, IgError } from "../src/ig.js";
-import { IG_BASE } from "../src/config.js";
+import { IG_BASE, FB_BASE } from "../src/config.js";
 import { fakeFetch } from "./helpers.js";
 
 const TOKEN = "SECRETTOKEN123";
@@ -13,7 +13,7 @@ test("me() calls /me with fields and token", async () => {
   assert.equal(r.username, "bada.seal");
   const u = new URL(f.calls[0].url);
   assert.equal(u.origin + u.pathname, `${IG_BASE}/me`);
-  assert.equal(u.searchParams.get("fields"), "user_id,username,followers_count,media_count");
+  assert.equal(u.searchParams.get("fields"), "id,username,followers_count,media_count");
   assert.equal(u.searchParams.get("access_token"), TOKEN);
 });
 
@@ -62,4 +62,21 @@ test("other API errors carry a sanitized userMessage", async () => {
     assert.ok(!err.userMessage.includes(TOKEN));
     return true;
   });
+});
+
+test("EAA tokens use graph.facebook.com and the IG user id", async () => {
+  const f = fakeFetch(() => ({ body: { id: "C1" } }));
+  const ig = createIg({ token: "EAAxyz", igUserId: "1784", fetch: f });
+  await ig.me();
+  await ig.createContainer({ image_url: "u" });
+  await ig.publish("C1");
+  await ig.publishingLimit();
+  assert.ok(f.calls[0].url.startsWith(`${FB_BASE}/1784?`));
+  assert.ok(f.calls[1].url.startsWith(`${FB_BASE}/1784/media?`));
+  assert.ok(f.calls[2].url.startsWith(`${FB_BASE}/1784/media_publish?`));
+  assert.ok(f.calls[3].url.startsWith(`${FB_BASE}/1784/content_publishing_limit?`));
+});
+
+test("EAA token without IG user id fails with a clear message", () => {
+  assert.throws(() => createIg({ token: "EAAxyz", fetch: fakeFetch(() => ({})) }), /IG_USER_ID/);
 });
