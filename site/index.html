@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bada.seal · 고딩이 만든 프로젝트</title>
+<meta name="description" content="고딩이 취미로 만든 프로그램들. 직접 써보고 피드백 남겨주세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;900&family=Space+Grotesk:wght@700&family=JetBrains+Mono:wght@700&display=swap">
+<style>
+  :root { --orange: #FF8A3D; --navy: #0B2540; --white: #FFFFFF; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--orange); color: var(--navy); font-family: 'Noto Sans KR', system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark { font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1; letter-spacing: -2px; font-weight: 700; }
+  .mark span { color: var(--white); }
+  .handle { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; }
+  h1 { font-size: clamp(40px, 9vw, 72px); line-height: 1.12; font-weight: 900; letter-spacing: -2px; margin: 48px 0 16px; }
+  .lead { font-size: 18px; line-height: 1.6; margin: 0 0 40px; }
+  .list { display: grid; gap: 16px; }
+  .card { background: var(--navy); color: var(--white); border-radius: 24px; padding: 24px; display: grid; gap: 10px; }
+  .card h2 { margin: 0; font-size: 22px; }
+  .card p { margin: 0; line-height: 1.6; color: #D6DFEA; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; font-weight: 900; text-decoration: none; }
+  .btn.primary { background: var(--orange); color: var(--navy); }
+  .btn.ghost { border: 2px solid #5B7391; color: var(--white); }
+  .tag { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--orange); }
+  .empty { background: rgba(11,37,64,.08); border-radius: 24px; padding: 28px; font-weight: 500; }
+  .feedback { margin-top: 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+  .feedback strong { font-size: 20px; }
+  .feedback .btn { background: var(--navy); color: var(--white); }
+  a:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><div class="mark">B<span>.</span></div><div class="handle">bada.seal</div></div>
+  <h1>고딩이 만든<br>프로젝트,<br>사용해보실 분?</h1>
+  <p class="lead">취미로 만든 프로그램을 하나씩 올려요. 직접 써보고 솔직한 피드백 남겨주세요.</p>
+  <section class="list" id="list" aria-live="polite"><div class="empty">불러오는 중…</div></section>
+  <div class="feedback">
+    <strong>써보고 느낀 점 알려주세요</strong>
+    <a class="btn" href="https://ig.me/m/bada.seal">인스타 DM 보내기</a>
+  </div>
+</main>
+<script>
+  const list = document.getElementById('list');
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  fetch('projects.json', { cache: 'no-store' })
+    .then(r => r.json())
+    .then(items => {
+      list.textContent = '';
+      if (!items.length) { list.appendChild(el('div', 'empty', '첫 프로젝트 준비 중이에요. 조금만 기다려 주세요!')); return; }
+      for (const p of items) {
+        const card = el('article', 'card');
+        card.appendChild(el('div', 'tag', p.status === 'live' ? '// 지금 써볼 수 있어요' : '// 곧 공개'));
+        card.appendChild(el('h2', '', p.title));
+        card.appendChild(el('p', '', p.summary));
+        const row = el('div', 'row');
+        if (p.status === 'live' && p.try_url) { const a = el('a', 'btn primary', '써보기'); a.href = p.try_url; row.appendChild(a); }
+        if (p.post_url) { const a = el('a', 'btn ghost', '인스타 게시물'); a.href = p.post_url; row.appendChild(a); }
+        card.appendChild(row);
+        list.appendChild(card);
+      }
+    })
+    .catch(() => { list.textContent = ''; list.appendChild(el('div', 'empty', '목록을 불러오지 못했어요. 새로고침해 주세요.')); });
+</script>
+</body>
+</html>
