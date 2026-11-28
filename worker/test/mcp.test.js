@@ -26,9 +26,9 @@ test("initialize without version uses default", async () => {
   assert.equal((await res.json()).result.protocolVersion, "2025-06-18");
 });
 
-test("tools/list returns eight tools", async () => {
+test("tools/list returns nine tools", async () => {
   const res = await worker.fetch(rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" }), env());
-  assert.equal((await res.json()).result.tools.length, 8);
+  assert.equal((await res.json()).result.tools.length, 9);
 });
 
 test("unknown tool is JSON-RPC -32602", async () => {
@@ -75,4 +75,30 @@ test("safeEqual", () => {
   assert.equal(safeEqual("abc", "abd"), false);
   assert.equal(safeEqual("abc", "abcd"), false);
   assert.equal(safeEqual("", ""), false);
+});
+
+test("scheduled: 5-minute cron runs auto reply, Monday cron refreshes token", async () => {
+  const seen = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    seen.push(String(url));
+    if (String(url).includes("refresh_access_token")) return new Response(JSON.stringify({ access_token: "N", expires_in: 86400 }));
+    if (String(url).includes("/media?")) return new Response(JSON.stringify({ data: [] }));
+    return new Response(JSON.stringify({ id: "1", username: "bada.seal" }));
+  };
+  try {
+    const waits = [];
+    const ctx = { waitUntil: (p) => waits.push(p) };
+    const e = { MCP_PATH_SECRET: SECRET, TOKENS: fakeKV({ ig_token: "T" }) };
+    await worker.scheduled({ cron: "*/5 * * * *" }, e, ctx);
+    await Promise.all(waits);
+    assert.ok(seen.some((u) => u.includes("/me/media?")));
+    assert.ok(!seen.some((u) => u.includes("refresh_access_token")));
+    seen.length = 0;
+    await worker.scheduled({ cron: "0 3 * * 1" }, e, ctx);
+    await Promise.all(waits);
+    assert.ok(seen.some((u) => u.includes("refresh_access_token")));
+  } finally {
+    globalThis.fetch = orig;
+  }
 });

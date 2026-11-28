@@ -1,6 +1,9 @@
 import { handleMessage } from "./mcp.js";
 import { createIg } from "./ig.js";
 import { getToken, refreshToken } from "./token.js";
+import { runAutoReply } from "./autoreply.js";
+
+export const REFRESH_CRON = "0 3 * * 1";
 
 // Constant-time comparison; empty strings never match.
 export function safeEqual(a, b) {
@@ -37,7 +40,7 @@ export default {
       return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
     }
 
-    const makeCtx = async () => ({ ig: createIg({ token: await getToken(env), igUserId: env.IG_USER_ID, fetch }), fetch });
+    const makeCtx = async () => ({ ig: createIg({ token: await getToken(env), igUserId: env.IG_USER_ID, fetch }), fetch, kv: env.TOKENS });
 
     if (Array.isArray(body)) {
       const out = (await Promise.all(body.map((msg) => handleMessage(msg, makeCtx)))).filter(Boolean);
@@ -47,11 +50,17 @@ export default {
     return out ? json(out) : new Response(null, { status: 202 });
   },
 
-  async scheduled(_event, env, ctx) {
+  async scheduled(event, env, ctx) {
+    if (event.cron === REFRESH_CRON) {
+      ctx.waitUntil(refreshToken(env).catch((e) => console.log(`token refresh failed: ${e.message}`)));
+      return;
+    }
     ctx.waitUntil(
-      refreshToken(env).catch((e) => {
-        console.log(`token refresh failed: ${e.message}`);
-      }),
+      (async () => {
+        const ig = createIg({ token: await getToken(env), igUserId: env.IG_USER_ID, fetch });
+        const r = await runAutoReply({ ig, kv: env.TOKENS });
+        if (r.sent || r.failed) console.log(`auto reply: sent ${r.sent}, failed ${r.failed}`);
+      })().catch((e) => console.log(`auto reply run failed: ${e.userMessage || e.message}`)),
     );
   },
 };

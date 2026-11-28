@@ -12,9 +12,10 @@ id = "cfe27f3d0d82464e83d433a59aa12558"
 [vars]
 IG_USER_ID = "17841432721686845"
 
-# Refresh the long-lived Instagram token every Monday 03:00 UTC (12:00 KST).
+# "0 3 * * 1": refresh the token every Monday 03:00 UTC (12:00 KST).
+# "*/5 * * * *": auto DM for keyword comments every 5 minutes.
 [triggers]
-crons = ["0 3 * * 1"]
+crons = ["0 3 * * 1", "*/5 * * * *"]
 
 # Secrets (set in the dashboard, never in this file):
 #   IG_TOKEN         - Instagram long-lived access token (first seed only)

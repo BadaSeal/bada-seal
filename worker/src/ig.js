@@ -85,6 +85,11 @@ export function createIg({ token, fetch, igUserId }) {
       }),
     listComments: (mediaId) =>
       call("GET", `/${encodeURIComponent(mediaId)}/comments`, { fields: "id,username,text,timestamp" }),
+    privateReply: (commentId, text) =>
+      call("POST", "/me/messages", {
+        recipient: JSON.stringify({ comment_id: commentId }),
+        message: JSON.stringify({ text }),
+      }),
     reply: (commentId, text) => call("POST", `/${encodeURIComponent(commentId)}/replies`, { message: text }),
     hide: (commentId, hidden) => call("POST", `/${encodeURIComponent(commentId)}`, { hide: hidden ? "true" : "false" }),
   };

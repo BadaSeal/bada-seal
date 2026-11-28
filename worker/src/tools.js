@@ -1,4 +1,4 @@
-import { LIMITS, MEDIA_HOST_PREFIX } from "./config.js";
+import { LIMITS, MEDIA_HOST_PREFIX, SITE_URL } from "./config.js";
 import { IgError } from "./ig.js";
 
 const str = (description) => ({ type: "string", description });
@@ -27,7 +27,23 @@ export const TOOLS = [
   {
     name: "publish_post",
     description: "create_post로 만든 컨테이너를 실제로 게시합니다. 사용자가 미리보기를 보고 승인한 뒤에만 호출하세요.",
-    inputSchema: { type: "object", properties: { container_id: str("create_post가 돌려준 id") }, required: ["container_id"] },
+    inputSchema: {
+      type: "object",
+      properties: {
+        container_id: str("create_post가 돌려준 id"),
+        try_url: str("이 게시물 댓글에 '링크' 키워드가 오면 DM으로 보낼 체험 주소 (https://badaseal.github.io/bada-seal/ 아래). 없으면 사이트 첫 화면"),
+      },
+      required: ["container_id"],
+    },
+  },
+  {
+    name: "set_post_link",
+    description: "이미 올라간 게시물의 자동 DM 링크를 정하거나 바꿉니다. 댓글에 '링크' 같은 키워드가 오면 이 주소가 DM으로 나갑니다.",
+    inputSchema: {
+      type: "object",
+      properties: { media_id: str("게시물 id"), try_url: str("https://badaseal.github.io/bada-seal/ 아래 주소") },
+      required: ["media_id", "try_url"],
+    },
   },
   {
     name: "list_recent_posts",
@@ -155,8 +171,9 @@ const handlers = {
     );
   },
 
-  async publish_post({ container_id }, { ig }) {
+  async publish_post({ container_id, try_url }, { ig, kv }) {
     if (!container_id) return fail("container_id가 필요해요.");
+    if (try_url && !String(try_url).startsWith(SITE_URL)) return fail(`try_url은 ${SITE_URL} 아래 주소여야 해요.`);
     const st = await ig.containerStatus(container_id);
     if (st.status_code !== "FINISHED") {
       if (st.status_code === "ERROR" || st.status_code === "EXPIRED") {
@@ -165,8 +182,19 @@ const handlers = {
       return fail(`아직 처리 중이에요 (${st.status_code ?? "알 수 없음"}). 영상은 1~2분 걸려요. 잠시 뒤 다시 시도해 주세요.`);
     }
     const pub = await ig.publish(container_id);
+    if (try_url && kv) await kv.put(`link:${pub.id}`, try_url);
     const info = await ig.mediaInfo(pub.id);
-    return text(`게시 완료!\nmedia_id: ${pub.id}\n${info.permalink ?? ""}`);
+    return text(
+      `게시 완료!\nmedia_id: ${pub.id}\n${info.permalink ?? ""}\n` +
+        `자동 DM 링크: ${try_url || SITE_URL}`,
+    );
+  },
+
+  async set_post_link({ media_id, try_url }, { kv }) {
+    if (!media_id) return fail("media_id가 필요해요.");
+    if (!try_url || !String(try_url).startsWith(SITE_URL)) return fail(`try_url은 ${SITE_URL} 아래 주소여야 해요.`);
+    await kv.put(`link:${media_id}`, try_url);
+    return text(`게시물 ${media_id}의 자동 DM 링크를 ${try_url}로 정했어요.`);
   },
 
   async list_recent_posts({ limit = 10 }, { ig }) {

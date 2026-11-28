@@ -16,3 +16,14 @@ export const LIMITS = {
 
 export const SERVER_INFO = { name: "bada-seal-insta", version: "0.1.0" };
 export const DEFAULT_PROTOCOL_VERSION = "2025-06-18";
+
+export const SITE_URL = "https://badaseal.github.io/bada-seal/";
+
+// Auto private-reply (comment -> DM) settings. Text approved by 승우.
+export const AUTO_REPLY = {
+  keywords: ["링크", "써볼래", "써볼게", "써보고", "주세요", "link", "어디서"],
+  windowDays: 7,
+  maxPerRun: 30,
+  dmText: (url) => `안녕하세요! bada.seal이에요 🦭\n댓글 남겨줘서 고마워요. 여기서 바로 써볼 수 있어요 👇\n${url}\n\n써보고 느낀 점 알려주면 큰 힘이 돼요!`,
+  publicReply: "DM으로 보내드렸어요! 프로필 링크에서도 바로 써볼 수 있어요 🦭",
+};

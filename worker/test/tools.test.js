@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { TOOLS, callTool } from "../src/tools.js";
 import { createIg } from "../src/ig.js";
 import { MEDIA_HOST_PREFIX } from "../src/config.js";
-import { fakeFetch } from "./helpers.js";
+import { fakeFetch, fakeKV } from "./helpers.js";
 
 const M = (n) => `${MEDIA_HOST_PREFIX}media/2026-11-28-intro/${n}`;
 
@@ -24,7 +24,8 @@ function setup(over = {}) {
     return { body: {} };
   });
   const ig = createIg({ token: "T", fetch: f });
-  return { f, ctx: { ig, fetch: f } };
+  const kv = fakeKV();
+  return { f, kv, ctx: { ig, fetch: f, kv } };
 }
 
 const posts = (f) => f.calls.filter((c) => c.method === "POST" && c.url.includes("/me/media?"));
@@ -32,7 +33,7 @@ const posts = (f) => f.calls.filter((c) => c.method === "POST" && c.url.includes
 test("exposes the eight tools", () => {
   assert.deepEqual(TOOLS.map((t) => t.name).sort(), [
     "create_post", "get_account", "get_post_insights", "hide_comment",
-    "list_comments", "list_recent_posts", "publish_post", "reply_comment",
+    "list_comments", "list_recent_posts", "publish_post", "reply_comment", "set_post_link",
   ]);
 });
 
@@ -137,4 +138,21 @@ test("rejects non-JPEG images", async () => {
   const c = await callTool("create_post", { type: "carousel", media_urls: [M("1.jpg"), M("2.webp")], caption: "x" }, ctx);
   assert.ok(c.isError && c.content[0].text.includes("JPEG"));
   assert.equal(f.calls.length, 0);
+});
+
+test("publish stores the try link for auto DMs", async () => {
+  const { ctx, kv } = setup();
+  const url = "https://badaseal.github.io/bada-seal/try/x/";
+  const r = await callTool("publish_post", { container_id: "C1", try_url: url }, ctx);
+  assert.ok(!r.isError, r.content[0].text);
+  assert.equal(kv.store.get("link:MEDIA1"), url);
+});
+
+test("set_post_link rejects outside hosts and saves ours", async () => {
+  const { ctx, kv } = setup();
+  const bad = await callTool("set_post_link", { media_id: "M", try_url: "https://evil.com" }, ctx);
+  assert.ok(bad.isError);
+  const ok = await callTool("set_post_link", { media_id: "M", try_url: "https://badaseal.github.io/bada-seal/try/y/" }, ctx);
+  assert.ok(!ok.isError);
+  assert.equal(kv.store.get("link:M"), "https://badaseal.github.io/bada-seal/try/y/");
 });
