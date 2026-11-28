@@ -1,0 +1,17 @@
+name = "bada-seal-insta"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# KV for the Instagram token. Create it in the Cloudflare dashboard
+# (Workers & Pages > KV > Create, name "bada-seal-tokens") and paste its id here.
+[[kv_namespaces]]
+binding = "TOKENS"
+id = "REPLACE_WITH_KV_ID"
+
+# Refresh the long-lived Instagram token every Monday 03:00 UTC (12:00 KST).
+[triggers]
+crons = ["0 3 * * 1"]
+
+# Secrets (set in the dashboard, never in this file):
+#   IG_TOKEN         - Instagram long-lived access token (first seed only)
+#   MCP_PATH_SECRET  - random string; the connector URL is /mcp/<MCP_PATH_SECRET>
