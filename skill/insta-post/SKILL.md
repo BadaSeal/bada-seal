@@ -8,7 +8,7 @@ description: 승우가 "인스타에 올려줘", "bada.seal에 올려", "인스�
 @bada.seal은 고등학생 개발자 승우가 Claude와 만든 프로그램을 소개하는 인스타 계정이다. 목적은 사람들이 직접 써보고 피드백을 주게 하는 것이다.
 
 ## 도구
-"Bada.Seal 인스타" 커넥터의 도구를 쓴다: `get_account`, `create_post`, `publish_post`, `set_post_link`, `add_guide_comment`, `list_recent_posts`, `get_post_insights`, `list_comments`, `reply_comment`, `hide_comment`.
+"Bada.Seal 인스타" 커넥터의 도구를 쓴다: `get_account`, `create_post`, `publish_post`, `set_post_link`, `add_guide_comment`, `get_site_stats`(체험 사이트 방문 통계), `list_recent_posts`, `get_post_insights`, `list_comments`, `reply_comment`, `hide_comment`.
 
 ## 저장소 권한 (중요)
 - 프로젝트 원본 저장소(예: `searching-license`)는 **읽기만** 한다. 거기에 쓰거나 쓰기 권한을 요청하지 않는다.
@@ -45,7 +45,8 @@ description: 승우가 "인스타에 올려줘", "bada.seal에 올려", "인스�
    **링크는 댓글 → 자동 DM으로만 준다.** 캡션, 고정 댓글, 영상 어디에도 주소나 "프로필 링크" 안내를 넣지 않는다(프로필 링크는 비워 둠). ("데모만" 프로젝트는 이 줄 대신 "피드백은 댓글로 주세요 🙏")
    릴스와 캐러셀의 마지막 장면에도 같은 안내("팔로우 후 댓글에 '링크' → DM으로 링크 보내드려요")를 큼직하게 넣는다.
 4. **미디어 올리기**: 저장소 `BadaSeal/bada-seal`의 `site/media/<YYYY-MM-DD>-<slug>/`에 커밋하고 `main`에 푸시한다. Pages 반영까지 1~2분 걸린다.
-5. **체험 페이지 갱신**: `site/projects.json`에 `{ "slug", "title", "summary", "try_url", "status": "live"|"soon" }`을 추가한다.
+5. **방문자 카운터**: `site/try/<slug>/index.html`의 `</body>` 바로 앞에 `<script src="../../hit.js" data-p="<slug>"></script>`를 꼭 넣는다(방문 통계용).
+   **체험 페이지 갱신**: `site/projects.json`에 `{ "slug", "title", "summary", "try_url", "status": "live"|"soon" }`을 추가한다.
 6. **컨테이너 만들기**: `create_post`의 media_urls에 `https://badaseal.github.io/bada-seal/media/...` 주소를 넣는다. "아직 공개되지 않았어요"가 나오면 1~2분 기다렸다가 다시 시도한다.
 7. **미리보기**: 이미지(또는 영상 첫 프레임)와 캡션 전문을 승우에게 보여주고 "이대로 올릴까요?"라고 묻는다.
 8. **게시**: 승인을 받으면 `publish_post`를 `try_url`(이 프로젝트의 `https://badaseal.github.io/bada-seal/try/<slug>/`)과 함께 호출한다. 그래야 댓글 키워드 자동 DM에 이 프로젝트 링크가 나간다. "처리 중"이면 30초~1분 뒤 다시 시도한다. 게시되면 링크를 알려주고 `projects.json`의 `post_url`을 채워 푸시한다.
@@ -58,4 +59,4 @@ description: 승우가 "인스타에 올려줘", "bada.seal에 올려", "인스�
 - "댓글 확인해줘": `list_recent_posts` → 댓글이 있는 게시물마다 `list_comments`를 부른다. 질문과 피드백, 칭찬, 스팸으로 나눠서 보여준다.
 - 답글: 초안을 승우 말투(반말 섞인 친근한 존댓말, 짧게)로 쓰고, 승인받은 것만 `reply_comment`로 보낸다.
 - 스팸이나 악플: 숨길 목록을 보여주고 승인받으면 `hide_comment`를 부른다.
-- "성과 알려줘": 최근 게시물의 `get_post_insights`를 표로 정리하고, 잘 된 게시물의 공통점을 한두 줄로 적는다.
+- "성과 알려줘": `get_site_stats`의 방문자 수·유입 경로도 함께 보여준다. 최근 게시물의 `get_post_insights`를 표로 정리하고, 잘 된 게시물의 공통점을 한두 줄로 적는다.

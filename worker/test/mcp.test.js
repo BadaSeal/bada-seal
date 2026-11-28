@@ -26,9 +26,9 @@ test("initialize without version uses default", async () => {
   assert.equal((await res.json()).result.protocolVersion, "2025-06-18");
 });
 
-test("tools/list returns ten tools", async () => {
+test("tools/list returns eleven tools", async () => {
   const res = await worker.fetch(rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" }), env());
-  assert.equal((await res.json()).result.tools.length, 10);
+  assert.equal((await res.json()).result.tools.length, 11);
 });
 
 test("unknown tool is JSON-RPC -32602", async () => {

@@ -50,7 +50,8 @@ export async function runAutoReply({ ig, kv, now = Date.now() }) {
         await markDone();
         continue;
       }
-      const link = (await kv.get(`link:${m.id}`)) || SITE_URL;
+      const base = (await kv.get(`link:${m.id}`)) || SITE_URL;
+      const link = base + (base.includes("?") ? "&" : "?") + "src=dm";
       try {
         await ig.privateReply(c.id, AUTO_REPLY.dmText(link));
       } catch (e) {

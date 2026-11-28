@@ -2,6 +2,7 @@ import { handleMessage } from "./mcp.js";
 import { createIg } from "./ig.js";
 import { getToken, refreshToken } from "./token.js";
 import { runAutoReply } from "./autoreply.js";
+import { recordHit } from "./hits.js";
 
 export const REFRESH_CRON = "0 3 * * 1";
 
@@ -16,11 +17,31 @@ export function safeEqual(a, b) {
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+const CORS = {
+  "access-control-allow-origin": "https://badaseal.github.io",
+  "access-control-allow-methods": "POST, OPTIONS",
+  "access-control-allow-headers": "content-type",
+};
+
+async function handleHit(request, env) {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  if (request.method !== "POST") return new Response(null, { status: 405, headers: CORS });
+  try {
+    const raw = await request.text();
+    const body = raw.length < 500 ? JSON.parse(raw) : {};
+    await recordHit(env.TOKENS, body);
+  } catch {
+    // counting is best-effort
+  }
+  return new Response(null, { status: 204, headers: CORS });
+}
+
 const notFound = () => new Response("Not found", { status: 404 });
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/hit") return handleHit(request, env);
     const m = url.pathname.match(/^\/mcp\/([^/]+)\/?$/);
     let given = "";
     try {

@@ -1,6 +1,7 @@
 import { LIMITS, MEDIA_HOST_PREFIX, SITE_URL, AUTO_REPLY } from "./config.js";
 import { IgError } from "./ig.js";
 import { readStats } from "./autoreply.js";
+import { readHits } from "./hits.js";
 
 const str = (description) => ({ type: "string", description });
 
@@ -41,6 +42,11 @@ export const TOOLS = [
     name: "add_guide_comment",
     description: "게시물에 bada.seal 이름으로 안내 댓글(\"📌 팔로우 후 댓글에 '링크'라고 남겨주세요…\")을 답니다. publish_post가 try_url과 함께 게시하면 자동으로 달리므로, 예전 게시물에만 씁니다.",
     inputSchema: { type: "object", properties: { media_id: str("게시물 id") }, required: ["media_id"] },
+  },
+  {
+    name: "get_site_stats",
+    description: "체험 사이트(badaseal.github.io/bada-seal) 방문 통계: 날짜별 방문자 수, 조회 수, 페이지별 조회, 유입 경로(dm/insta/direct).",
+    inputSchema: { type: "object", properties: { days: { type: "integer", minimum: 1, maximum: 30 } } },
   },
   {
     name: "set_post_link",
@@ -217,6 +223,23 @@ const handlers = {
     if (!media_id) return fail("media_id가 필요해요.");
     await ig.comment(media_id, AUTO_REPLY.guideComment);
     return text("안내 댓글을 달았어요: " + AUTO_REPLY.guideComment);
+  },
+
+  async get_site_stats({ days = 7 }, { kv }) {
+    const rows = await readHits(kv, Date.now(), Math.min(Math.max(days, 1), 30));
+    const sum = (f) => rows.reduce((a, r) => a + r[f], 0);
+    const pages = {};
+    const sources = {};
+    for (const r of rows) {
+      for (const [k, v] of Object.entries(r.pages)) pages[k] = (pages[k] || 0) + v;
+      for (const [k, v] of Object.entries(r.sources)) sources[k] = (sources[k] || 0) + v;
+    }
+    const fmt = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ") || "없음";
+    return text(
+      `최근 ${rows.length}일: 방문자 ${sum("visitors")}명 · 조회 ${sum("views")}회\n` +
+        `페이지별: ${fmt(pages)}\n유입 경로: ${fmt(sources)}\n` +
+        `(일별 방문자) ` + rows.map((r) => `${r.date.slice(5)} ${r.visitors}`).join(", "),
+    );
   },
 
   async set_post_link({ media_id, try_url }, { kv }) {
