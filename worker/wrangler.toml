@@ -8,6 +8,10 @@ compatibility_date = "2026-11-01"
 binding = "TOKENS"
 id = "cfe27f3d0d82464e83d433a59aa12558"
 
+# Instagram professional account id (not secret).
+[vars]
+IG_USER_ID = "17841432721686845"
+
 # Refresh the long-lived Instagram token every Monday 03:00 UTC (12:00 KST).
 [triggers]
 crons = ["0 3 * * 1"]
