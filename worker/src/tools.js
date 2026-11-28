@@ -1,0 +1,211 @@
+import { LIMITS, MEDIA_HOST_PREFIX } from "./config.js";
+import { IgError } from "./ig.js";
+
+const str = (description) => ({ type: "string", description });
+
+export const TOOLS = [
+  {
+    name: "get_account",
+    description: "@bada.seal 계정 정보(아이디, 팔로워 수, 게시물 수)와 남은 게시 횟수를 보여줍니다.",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "create_post",
+    description:
+      "게시물 컨테이너를 만듭니다(아직 게시하지 않음). media_urls는 https://badaseal.github.io/bada-seal/ 아래에 공개된 파일이어야 합니다. " +
+      "만든 뒤에는 반드시 사용자에게 이미지와 캡션 미리보기를 보여주고, 사용자가 명시적으로 승인한 경우에만 publish_post를 호출하세요.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        type: { type: "string", enum: ["image", "carousel", "reel"] },
+        media_urls: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 10 },
+        caption: str("캡션 (최대 2200자, 해시태그 30개)"),
+      },
+      required: ["type", "media_urls", "caption"],
+    },
+  },
+  {
+    name: "publish_post",
+    description: "create_post로 만든 컨테이너를 실제로 게시합니다. 사용자가 미리보기를 보고 승인한 뒤에만 호출하세요.",
+    inputSchema: { type: "object", properties: { container_id: str("create_post가 돌려준 id") }, required: ["container_id"] },
+  },
+  {
+    name: "list_recent_posts",
+    description: "최근 게시물 목록(좋아요·댓글 수, 링크)을 보여줍니다.",
+    inputSchema: { type: "object", properties: { limit: { type: "integer", minimum: 1, maximum: 50 } } },
+  },
+  {
+    name: "get_post_insights",
+    description: "게시물 하나의 성과(조회, 도달, 좋아요, 댓글, 저장, 공유)를 보여줍니다.",
+    inputSchema: { type: "object", properties: { media_id: str("게시물 id") }, required: ["media_id"] },
+  },
+  {
+    name: "list_comments",
+    description: "게시물의 댓글 목록을 보여줍니다.",
+    inputSchema: { type: "object", properties: { media_id: str("게시물 id") }, required: ["media_id"] },
+  },
+  {
+    name: "reply_comment",
+    description: "댓글에 답글을 답니다. 먼저 사용자에게 답글 초안을 보여주고 승인받은 뒤에만 호출하세요.",
+    inputSchema: {
+      type: "object",
+      properties: { comment_id: str("댓글 id"), text: str("답글 내용") },
+      required: ["comment_id", "text"],
+    },
+  },
+  {
+    name: "hide_comment",
+    description: "댓글을 숨기거나(hidden=true) 다시 보이게(hidden=false) 합니다.",
+    inputSchema: {
+      type: "object",
+      properties: { comment_id: str("댓글 id"), hidden: { type: "boolean" } },
+      required: ["comment_id", "hidden"],
+    },
+  },
+];
+
+const text = (t) => ({ content: [{ type: "text", text: t }] });
+const fail = (t) => ({ content: [{ type: "text", text: t }], isError: true });
+const isVideo = (u) => /\.(mp4|mov)(\?|$)/i.test(u);
+
+function validatePost({ type, media_urls, caption }) {
+  if (!["image", "carousel", "reel"].includes(type)) return "type은 image, carousel, reel 중 하나여야 해요.";
+  if (!Array.isArray(media_urls) || media_urls.length === 0) return "media_urls가 비어 있어요.";
+  for (const u of media_urls) {
+    if (typeof u !== "string" || !u.startsWith(MEDIA_HOST_PREFIX)) {
+      return `미디어는 ${MEDIA_HOST_PREFIX} 아래 주소만 쓸 수 있어요: ${u}`;
+    }
+  }
+  if (type === "carousel" && (media_urls.length < LIMITS.carouselMin || media_urls.length > LIMITS.carouselMax)) {
+    return `캐러셀은 ${LIMITS.carouselMin}~${LIMITS.carouselMax}개여야 해요 (지금 ${media_urls.length}개).`;
+  }
+  if (type !== "carousel" && media_urls.length !== 1) return "image와 reel은 파일 1개만 넣어 주세요.";
+  if (type === "reel" && !isVideo(media_urls[0])) return "reel은 .mp4 또는 .mov 영상이어야 해요.";
+  if (type === "image" && isVideo(media_urls[0])) return "영상은 type을 reel로 해 주세요.";
+  if (typeof caption !== "string") return "caption이 필요해요.";
+  if (caption.length > LIMITS.captionChars) return `캡션은 ${LIMITS.captionChars}자까지예요 (지금 ${caption.length}자).`;
+  const tags = caption.match(/#[^\s#]+/g) || [];
+  if (tags.length > LIMITS.hashtags) return `해시태그는 ${LIMITS.hashtags}개까지예요 (지금 ${tags.length}개).`;
+  return null;
+}
+
+async function checkLive(urls, fetchFn) {
+  for (const u of urls) {
+    let ok = false;
+    try {
+      const r = await fetchFn(u, { method: "HEAD" });
+      ok = r.ok;
+    } catch {
+      ok = false;
+    }
+    if (!ok) return `미디어가 아직 공개되지 않았어요: ${u}\nGitHub Pages 반영까지 1~2분 걸릴 수 있어요. 잠시 뒤 다시 시도해 주세요.`;
+  }
+  return null;
+}
+
+async function quotaLeft(ig) {
+  const d = (await ig.publishingLimit()).data?.[0];
+  const total = d?.config?.quota_total ?? 100;
+  const used = d?.quota_usage ?? 0;
+  return { total, used, left: total - used };
+}
+
+const handlers = {
+  async get_account(_a, { ig }) {
+    const me = await ig.me();
+    const q = await quotaLeft(ig);
+    return text(
+      `@${me.username} · 팔로워 ${me.followers_count ?? 0}명 · 게시물 ${me.media_count ?? 0}개\n` +
+        `24시간 게시 한도: ${q.used}/${q.total} 사용`,
+    );
+  },
+
+  async create_post(args, { ig, fetch }) {
+    const bad = validatePost(args);
+    if (bad) return fail(bad);
+    const notLive = await checkLive(args.media_urls, fetch);
+    if (notLive) return fail(notLive);
+    const q = await quotaLeft(ig);
+    if (q.left <= 0) return fail(`오늘 게시 한도(${q.total}개)를 다 썼어요. 24시간 뒤에 다시 시도해 주세요.`);
+
+    const { type, media_urls, caption } = args;
+    let container;
+    if (type === "image") {
+      container = await ig.createContainer({ image_url: media_urls[0], caption });
+    } else if (type === "reel") {
+      container = await ig.createContainer({ media_type: "REELS", video_url: media_urls[0], caption });
+    } else {
+      const children = [];
+      for (const u of media_urls) {
+        const child = isVideo(u)
+          ? await ig.createContainer({ is_carousel_item: "true", media_type: "VIDEO", video_url: u })
+          : await ig.createContainer({ is_carousel_item: "true", image_url: u });
+        children.push(child.id);
+      }
+      container = await ig.createContainer({ media_type: "CAROUSEL", children, caption });
+    }
+    const st = await ig.containerStatus(container.id);
+    return text(
+      `컨테이너 생성 완료 (아직 게시 안 됨)\ncontainer_id: ${container.id}\n상태: ${st.status_code ?? "알 수 없음"}\n` +
+        `사용자에게 미리보기를 보여주고 승인받은 뒤 publish_post를 호출하세요.`,
+    );
+  },
+
+  async publish_post({ container_id }, { ig }) {
+    if (!container_id) return fail("container_id가 필요해요.");
+    const st = await ig.containerStatus(container_id);
+    if (st.status_code !== "FINISHED") {
+      if (st.status_code === "ERROR" || st.status_code === "EXPIRED") {
+        return fail(`컨테이너를 게시할 수 없어요 (${st.status_code}). create_post부터 다시 해 주세요.`);
+      }
+      return fail(`아직 처리 중이에요 (${st.status_code ?? "알 수 없음"}). 영상은 1~2분 걸려요. 잠시 뒤 다시 시도해 주세요.`);
+    }
+    const pub = await ig.publish(container_id);
+    const info = await ig.mediaInfo(pub.id);
+    return text(`게시 완료!\nmedia_id: ${pub.id}\n${info.permalink ?? ""}`);
+  },
+
+  async list_recent_posts({ limit = 10 }, { ig }) {
+    const r = await ig.listMedia(limit);
+    const rows = (r.data || []).map(
+      (m) =>
+        `- ${m.id} · ${m.media_type} · ♥${m.like_count ?? 0} 💬${m.comments_count ?? 0} · ` +
+        `${(m.caption || "").slice(0, 40).replace(/\n/g, " ")} · ${m.permalink}`,
+    );
+    return text(rows.length ? rows.join("\n") : "게시물이 아직 없어요.");
+  },
+
+  async get_post_insights({ media_id }, { ig }) {
+    const r = await ig.insights(media_id);
+    const rows = (r.data || []).map((m) => `${m.name}: ${m.values?.[0]?.value ?? m.total_value?.value ?? 0}`);
+    return text(rows.join("\n") || "성과 데이터가 아직 없어요.");
+  },
+
+  async list_comments({ media_id }, { ig }) {
+    const r = await ig.listComments(media_id);
+    const rows = (r.data || []).map((c) => `- [${c.id}] @${c.username}: ${c.text} (${c.timestamp})`);
+    return text(rows.length ? rows.join("\n") : "댓글이 없어요.");
+  },
+
+  async reply_comment({ comment_id, text: t }, { ig }) {
+    if (!t || !t.trim()) return fail("답글 내용이 비어 있어요.");
+    const r = await ig.reply(comment_id, t);
+    return text(`답글을 달았어요 (id: ${r.id}).`);
+  },
+
+  async hide_comment({ comment_id, hidden }, { ig }) {
+    await ig.hide(comment_id, !!hidden);
+    return text(hidden ? "댓글을 숨겼어요." : "댓글을 다시 보이게 했어요.");
+  },
+};
+
+export async function callTool(name, args, ctx) {
+  const h = handlers[name];
+  if (!h) throw new Error(`Unknown tool: ${name}`);
+  try {
+    return await h(args || {}, ctx);
+  } catch (e) {
+    if (e instanceof IgError) return fail(e.userMessage);
+    return fail(`오류가 났어요: ${e.message}`);
+  }
+}
