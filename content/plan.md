@@ -32,5 +32,5 @@
 | 날짜 | 게시물 | 링크 |
 |---|---|---|
 | 2026-11-28 | 첫 소개 게시물 | https://www.instagram.com/p/DgRTc8bjVmh/ |
-| 2026-11-28 | 자격증 길찾기 릴스 | https://www.instagram.com/reel/DgRZE58uNKP/ |
-| 2026-11-28 | 자격증 길찾기 릴스 | https://www.instagram.com/reel/DgRZE58uNKP/ |
+| 2026-11-28 | 자격증 길찾기 릴스 (무음 트랙이라 지지직 소음 → 11/30 재업로드 후 승우가 삭제) | https://www.instagram.com/reel/DgRZE58uNKP/ |
+| 2026-11-30 | 자격증 길찾기 릴스 재업로드 (직접 만든 로파이 배경음악 + "팔로우 후 댓글에 '링크'" 마지막 장면) | https://www.instagram.com/reel/DgV3zZxoPmb/ |
