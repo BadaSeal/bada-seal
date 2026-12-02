@@ -13,5 +13,12 @@
     "summary": "땅을 파고 보석을 모으는 픽셀 플랫포머. 4개 월드, 12개 스테이지, 보스 4마리. 폰 브라우저에서 설치 없이 바로 플레이.",
     "try_url": "https://badaseal.github.io/bada-seal/try/mallang-adventure/",
     "status": "live"
+  },
+  {
+    "slug": "pc-builder",
+    "title": "PC 조립 공방",
+    "summary": "실제 크기 3D로 PC를 조립해 보는 시뮬레이터. 부품을 바꾸면 호환성, 전력, 여유 공간을 바로 계산하고 분해 보기, 케이스 색, RGB까지 미리 볼 수 있어요.",
+    "try_url": "https://badaseal.github.io/bada-seal/try/pc-builder/",
+    "status": "live"
   }
 ]

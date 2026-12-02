@@ -1,0 +1,45 @@
+PC 조립 공방에 포함된 실물 3D 모델 출처 (Sketchfab, 모두 CC BY 4.0. 경량화·압축만 했고 형상은 원본 그대로)
+
+- rog-astral-rtx5090.glb: "ASUS ROG Astral RTX 5090 (화이트 에디션 형상)" by SKLORTEL (CC BY 4.0) https://sketchfab.com/3d-models/none-7bd064b5dde74532a2d77044aa7a0ac6
+- rtx5090-fe.glb: "NVIDIA RTX 5090 Founders Edition" by PolyDavid (CC BY 4.0) https://sketchfab.com/3d-models/none-5934a7ddfa144951ac66eb8cab13f220
+- rtx4090-fe.glb: "RTX 4090 Founders edition" by GIHYEON (CC BY 4.0) https://sketchfab.com/3d-models/none-463a9f8002694aa0ac2324637eacc8d3
+- msi-gaming-trio.glb: "Nvidia GeForce RTX 5070 - MSI Gaming X Trio" by Darky Vip 3D (CC BY 4.0) https://sketchfab.com/3d-models/none-26fbe59aa2ab4a749ef71583aefdadd5
+- msi-ventus-3x.glb: "MSI GeForce RTX 5070 VENTUS 3X OC" by Darky Vip 3D (CC BY 4.0) https://sketchfab.com/3d-models/none-732fd2bb31404894a220904526d13c03
+- intel-arc-b580.glb: "Intel Arc B580 Graphics Card" by PolyDavid (CC BY 4.0) https://sketchfab.com/3d-models/none-3251ad158ee44a7e9802cb378b4d281a
+- sapphire-nitro-7900xtx.glb: "AMD Sapphire NITRO+ Radeon RX 7900 XTX" by PolyDavid (CC BY 4.0) https://sketchfab.com/3d-models/none-34ae089114524c61880235e96b48f7f6
+- corsair-4000d-airflow.glb: "Corsair 4000D Airflow (Free)" by Kirigami (CC BY 4.0) https://sketchfab.com/3d-models/none-34df3ba96cf94e71accdb5779c4b8694
+- noctua-nh-d15-black.glb: "Noctua NH-D15 CPU cooler" by SzaBa (CC BY 4.0) https://sketchfab.com/3d-models/none-23e225925e174a9f929d995cd9bd22e2
+- amd-wraith-stealth.glb: "(Free) AMD Wraith Stealth CPU Cooler" by PolyDavid (CC BY 4.0) https://sketchfab.com/3d-models/none-ff1e128c191c4f808e60e7a7a523c9cc
+- tforce-delta-ddr5-white.glb: "DDR5 RAM - Teamgroup T-Force White" by PolyDavid (CC BY 4.0) https://sketchfab.com/3d-models/none-198540480d3241f6be95d7e57f53b90a
+- tforce-delta-rgb-ddr4.glb: "Tforce Delta Ram" by miharbi (CC BY 4.0) https://sketchfab.com/3d-models/none-aee3bb8d00ff409986aca6009b91d5e8
+- gskill-trident-z-neo.glb: "trident Z ram" by miharbi (CC BY 4.0) https://sketchfab.com/3d-models/none-c47b8593b54b492eb436fa673fa601bf
+- corsair-vengeance-ddr5.glb: "Corsair VENGEANCE RGB DDR5 Ram - Low Poly" by PolyDavid (CC BY 4.0) https://sketchfab.com/3d-models/none-5352b17857ea4036ab61980c4c57f265
+- kingston-fury-beast-ddr5.glb: "Kingston Fury Beast DDR5 RAM Stick" by Darky Vip 3D (CC BY 4.0) https://sketchfab.com/3d-models/none-2a7a6efdcb294829b26fb9503a90e572
+- corsair-vengeance-lpx.glb: "RAM Corsair Vengeance LPX" by supahot (CC BY 4.0) https://sketchfab.com/3d-models/none-ee11e1926e514075a70642ecb5dc5c2d
+- dimm-green.glb: "DIMM RAM Stick" by Kroko.blend (CC BY 4.0) https://sketchfab.com/3d-models/none-8401e8e91db9418fb00f94e340c0f944
+- asus-rog-z890-maximus.glb: "ASUS ROG Z890 MAXIMUS" by prometheus (CC BY 4.0) https://sketchfab.com/3d-models/none-2b0114d14b794b4e91e3aa944340aa49
+- asus-rog-strix-z790-a.glb: "ASUS ROG Z790 Motherboard" by AKIverse (CC BY 4.0) https://sketchfab.com/3d-models/none-5c4f17e48b794ae9a4b5a654bbd03e4f
+- gigabyte-rtx4090-aero.glb: "GIGABYTE AERO RTX 4090" by PolyDavid (CC BY 4.0) https://sketchfab.com/3d-models/none-dcb1a4a03f1d43c7946697d44baccf04
+- gigabyte-rtx4060-gaming-oc.glb: "Gigabyte RTX 4060 Gaming oc" by Rafiq Redzuan (CC BY 4.0) https://sketchfab.com/3d-models/none-678061e3fa9745af8e32c26437344e47
+- msi-rtx4060ti-gaming-x.glb: "MSI GAMING X RTX 4060Ti" by shig0 (CC BY 4.0) https://sketchfab.com/3d-models/none-88bcc40d2ecc450d9bf10f1d6c6f079c
+- asus-rog-strix-rtx5070.glb: "Asus ROG RTX 5070 OC [ PBR ]" by Darky Vip 3D (CC BY 4.0) https://sketchfab.com/3d-models/none-ee72267681864b50a8996a8f4137c400
+- bequiet-pure-power-12m.glb: "Be Quiet! Pure Power" by caryhero4330 (CC BY 4.0) https://sketchfab.com/3d-models/none-7e91649f598247009658d0eb6fc9f73e
+
+- rtx3060ti-eagle.glb: "RTX 3060 TI EAGLE" by BlenderFace1 (CC BY 4.0) https://sketchfab.com/3d-models/none-1586908000f24cf1b65454f8d3999504
+- rtx3070-fe.glb: "Nvidia GeForce RTX 3070 - UPDATED" by DatSketch (CC BY 4.0) https://sketchfab.com/3d-models/none-29da4e10eb6c427cb72f3ebdf822f89e
+- rtx3080-fe.glb: "Nvidia RTX 3080 Founder's Edition" by tushar18 (CC BY 4.0) https://sketchfab.com/3d-models/none-dbf70e5856134dfab3880ef187dde555
+- rtx3080-gamingx.glb: "MSI GeForce RTX 3080 Gaming X Trio | Now Free!" by meu9MM98 (CC BY 4.0) https://sketchfab.com/3d-models/none-e5356746dcec48f9868164bb9674ab9a
+- rtx3080-strix-w.glb: "ASUS ROG STRIX NVIDIA GeForce RTX 3080" by SNOCKER (CC BY-SA 4.0) https://sketchfab.com/3d-models/none-c9c1c245d0d04ee797dbc4d940429451
+- rtx3090-fe.glb: "Nvidia GeForce RTX 3090 Founder's Edition (Free)" by kirigami318 (CC BY 4.0) https://sketchfab.com/3d-models/none-9558cdaf901143369d8752b9491c41d2
+- rtx4080-aero.glb: "GeForce RTX 4080 Aero Low-Poly" by cityon360 (CC BY 4.0) https://sketchfab.com/3d-models/none-4a18bbc978104cf38a30512caa8dfbe5
+- rtx4090-strix.glb: "Asus ROG Geforce RTX 4090 v2.0" by MG990 (CC BY 4.0) https://sketchfab.com/3d-models/none-6f527569f14b4efc94c7072842bd41ac
+- rx6700xt-ref.glb: "GPU AMD RX 6700 XT" by BlenderFace1 (CC BY 4.0) https://sketchfab.com/3d-models/none-648b333a485040f68c6d47d166ee7532
+- rx6900xt-ref.glb: "Rx6900XT" by sanketrules911 (CC BY 4.0) https://sketchfab.com/3d-models/none-f21fc17d04404bf897a7b1727ee95f15
+- x570-prime.glb: "X570 Prime motherboard [HQ PBR]" by Igor.Jop (CC BY 4.0) https://sketchfab.com/3d-models/none-25b3659935774b1e9d73d8954be065d8
+- z790-edge.glb: "Motherboard MSI Z790 Low Poly" by cityon360 (CC BY 4.0) https://sketchfab.com/3d-models/none-7ac2ed91599a4239aba96770a00874ce
+- nh-p1.glb: "NH-P1 Passive CPU Cooler" by anachro19 (CC BY 4.0) https://sketchfab.com/3d-models/none-b287b18c8c0b4c7eb5fc707af72a6de8
+- hyper212.glb: "Cooler Master CPU Cooler" by BlenderFace1 (CC BY 4.0) https://sketchfab.com/3d-models/none-e54651982f524644a2144b52a6b36e89
+- meshify-c.glb: "Fractal Design. Meshify C  -  PC Case" by MUSHROOM_BUILDS (CC BY 4.0) https://sketchfab.com/3d-models/none-a46526af2ac84fa098edc3f01c012450
+- ncase-m1.glb: "Ncase M1" by blue-odym (CC BY 4.0) https://sketchfab.com/3d-models/none-bf11cc4a694a40238a2f95d4db92b590
+
+- b550-aorus-v2.glb: "B550 AORUS ELITE V2 model" by exitmonad (CC BY 4.0) https://sketchfab.com/3d-models/none-59f6b9b39f5d401b8beee8ff0c28e88e
